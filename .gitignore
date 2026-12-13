@@ -1,0 +1,36 @@
+
+# Зависимости
+node_modules/
+ 
+# Сборка
+dist/
+dist-ssr/
+*.local
+ 
+# Логи
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+ 
+# Переменные окружения
+.env
+.env.*
+!.env.example
+ 
+# Кэш
+.vite/
+.cache/
+.eslintcache
+ 
+# Редакторы и ОС
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+ 
