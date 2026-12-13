@@ -73,7 +73,7 @@ export function Dancers() {
   return (
     <section className="section" id="dancers">
       <div className="container">
-        <SectionHead kicker="Состав" title="Артистки балета" />
+        <SectionHead kicker="Состав" title="Наши танцовщицы" />
         <div className="dancers">
           {DANCERS.map((d) => (
             <figure key={d.name} className="dancer">
@@ -100,29 +100,27 @@ export function Dancers() {
 export function Videos() {
   const videoRef = useRef(null);
   const playerRef = useRef(null);
+  const soundRef = useRef(false); // включать ли звук (после нажатия на карточку)
   const [current, setCurrent] = useState(CLIPS[0]);
-  const [playing, setPlaying] = useState(false);
-
-  const play = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = false;
-    v.play();
-    setPlaying(true);
-  };
+  const [vertical, setVertical] = useState(false);
 
   const selectClip = (clip) => {
+    soundRef.current = true;
     setCurrent(clip);
-    setPlaying(true);
     playerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
+  // при смене ролика — сразу загружаем и запускаем его
   useEffect(() => {
     const v = videoRef.current;
-    if (!v || !playing) return;
+    if (!v) return;
     v.load();
-    v.muted = false;
-    v.play().catch(() => {});
+    v.muted = !soundRef.current;
+    v.play().catch(() => {
+      // если браузер не дал включить звук — запускаем без звука
+      v.muted = true;
+      v.play().catch(() => {});
+    });
   }, [current]);
 
   return (
@@ -134,25 +132,25 @@ export function Videos() {
           text="Нажмите на номер, чтобы посмотреть превью. Полную запись отправим после заявки."
         />
 
-        <div className="player" ref={playerRef}>
+        <div
+          className={`player ${vertical ? "player--vertical" : ""}`}
+          ref={playerRef}
+        >
           <video
             ref={videoRef}
             src={current.video}
-            poster={current.poster}
-            controls={playing}
+            autoPlay
+            muted
+            loop
             playsInline
-            preload="metadata"
+            controls
+            preload="auto"
+            onLoadedMetadata={(e) =>
+              setVertical(
+                e.currentTarget.videoHeight > e.currentTarget.videoWidth,
+              )
+            }
           />
-          {!playing && (
-            <button
-              className="player__play"
-              onClick={play}
-              aria-label="Смотреть видео"
-            >
-              <span className="player__icon" />
-              <span>Смотреть «{current.title}»</span>
-            </button>
-          )}
           <div className="player__caption">
             <span>{current.title}</span>
             <span className="player__caption-meta">{current.lineup}</span>
