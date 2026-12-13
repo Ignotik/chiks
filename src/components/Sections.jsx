@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FORMATS, PRICES, DANCERS, CLIPS, FULL_VIDEO_URL } from "../data";
 
 function SectionHead({ kicker, title, text }) {
@@ -73,7 +73,7 @@ export function Dancers() {
   return (
     <section className="section" id="dancers">
       <div className="container">
-        <SectionHead kicker="Состав" title="Наши танцовщицы" />
+        <SectionHead kicker="Состав" title="Артистки балета" />
         <div className="dancers">
           {DANCERS.map((d) => (
             <figure key={d.name} className="dancer">
@@ -99,6 +99,8 @@ export function Dancers() {
 
 export function Videos() {
   const videoRef = useRef(null);
+  const playerRef = useRef(null);
+  const [current, setCurrent] = useState(CLIPS[0]);
   const [playing, setPlaying] = useState(false);
 
   const play = () => {
@@ -109,20 +111,34 @@ export function Videos() {
     setPlaying(true);
   };
 
+  const selectClip = (clip) => {
+    setCurrent(clip);
+    setPlaying(true);
+    playerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !playing) return;
+    v.load();
+    v.muted = false;
+    v.play().catch(() => {});
+  }, [current]);
+
   return (
     <section className="section section--alt" id="video">
       <div className="container">
         <SectionHead
           kicker="Шоурил"
           title="Видео выступлений"
-          text="Превью номеров длятся 30–40 секунд. Полную запись отправим после заявки."
+          text="Нажмите на номер, чтобы посмотреть превью. Полную запись отправим после заявки."
         />
 
-        <div className="player">
+        <div className="player" ref={playerRef}>
           <video
             ref={videoRef}
-            src="/showreel.mp4"
-            poster="/showreel-poster.jpg"
+            src={current.video}
+            poster={current.poster}
             controls={playing}
             playsInline
             preload="metadata"
@@ -134,23 +150,22 @@ export function Videos() {
               aria-label="Смотреть видео"
             >
               <span className="player__icon" />
-              <span>Смотреть шоурил</span>
+              <span>Смотреть «{current.title}»</span>
             </button>
           )}
+          <div className="player__caption">
+            <span>{current.title}</span>
+            <span className="player__caption-meta">{current.lineup}</span>
+          </div>
         </div>
 
         <div className="clips">
           {CLIPS.map((c) => (
             <button
-              key={c.title}
-              className="clip"
-              onClick={() => {
-                videoRef.current?.scrollIntoView({
-                  behavior: "smooth",
-                  block: "center",
-                });
-                play();
-              }}
+              key={c.id}
+              type="button"
+              className={`clip ${c.id === current.id ? "clip--active" : ""}`}
+              onClick={() => selectClip(c)}
             >
               <div className="clip__img">
                 <img src={c.img} alt={c.title} loading="lazy" />
