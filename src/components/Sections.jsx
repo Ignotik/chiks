@@ -73,7 +73,7 @@ export function Dancers() {
   return (
     <section className="section" id="dancers">
       <div className="container">
-        <SectionHead kicker="Состав" title="Наши танцовщицы" />
+        <SectionHead kicker="Состав" title="Артистки балета" />
         <div className="dancers">
           {DANCERS.map((d) => (
             <figure key={d.name} className="dancer">
@@ -100,7 +100,7 @@ export function Dancers() {
 export function Videos() {
   const videoRef = useRef(null);
   const playerRef = useRef(null);
-  const soundRef = useRef(false); // включать ли звук (после нажатия на карточку)
+  const soundRef = useRef(false);
   const [current, setCurrent] = useState(CLIPS[0]);
   const [vertical, setVertical] = useState(false);
 
@@ -110,14 +110,12 @@ export function Videos() {
     playerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  // при смене ролика — сразу загружаем и запускаем его
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
     v.load();
     v.muted = !soundRef.current;
     v.play().catch(() => {
-      // если браузер не дал включить звук — запускаем без звука
       v.muted = true;
       v.play().catch(() => {});
     });
